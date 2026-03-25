@@ -1,0 +1,24 @@
+{
+  "job_descriptions": [
+    {
+      "title": "Entry Level Software Engineer",
+      "description": "We are looking for a passionate software engineer to join our team. Requirements: Python programming, database management with PostgreSQL, version control with Git, and basic understanding of cloud services (AWS). Strong problem-solving skills and ability to work in a team environment. Experience with Flask or Django is a plus."
+    },
+    {
+      "title": "Junior Data Analyst",
+      "description": "Seeking a data analyst to help derive insights from our data. Required skills: SQL, Python (Pandas, NumPy), data visualization with Tableau or Plotly, and statistical analysis. Must have excellent communication skills and attention to detail. Knowledge of machine learning basics is a plus."
+    },
+    {
+      "title": "Frontend Developer Intern",
+      "description": "Looking for a frontend developer intern. Required: JavaScript, React.js, HTML/CSS, responsive design principles. Experience with state management (Redux) and API integration. Must be creative and detail-oriented with strong collaboration skills."
+    },
+    {
+      "title": "DevOps Engineer - Entry Level",
+      "description": "Join our infrastructure team! Requirements: Linux administration, Docker containerization, CI/CD pipelines (Jenkins/GitHub Actions), cloud platforms (AWS/Azure), and scripting with Python or Bash. Strong troubleshooting skills and security awareness required."
+    },
+    {
+      "title": "Machine Learning Engineer Intern",
+      "description": "We're hiring ML engineers to work on cutting-edge AI solutions. Required: Python, TensorFlow/PyTorch, scikit-learn, data preprocessing, model evaluation. Strong mathematical background in linear algebra and statistics. Experience with computer vision or NLP is highly desirable."
+    }
+  ]
+}
