@@ -13,6 +13,17 @@ try:
     nltk.data.find('tokenizers/punkt')
 except LookupError:
     nltk.download('punkt')
+
+# Newer NLTK versions may rely on `punkt_tab` for sentence/word tokenization.
+# Ensure it's available to avoid runtime `LookupError: punkt_tab not found`.
+try:
+    nltk.data.find('tokenizers/punkt_tab/english')
+except LookupError:
+    nltk.download('punkt_tab')
+
+try:
+    nltk.data.find('corpora/stopwords')
+except LookupError:
     nltk.download('stopwords')
 
 from nltk.stem import WordNetLemmatizer

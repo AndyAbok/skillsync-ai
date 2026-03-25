@@ -8,6 +8,17 @@ import pandas as pd
 import plotly.express as px
 from utils.skill_extractor import SkillExtractor
 from utils.job_matcher import JobMatcher
+import io
+import datetime
+
+try:
+    from reportlab.pdfgen import canvas
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.units import inch
+except ModuleNotFoundError:  # pragma: no cover
+    canvas = None
+    A4 = None
+    inch = None
 #import matplotlib.pyplot as plt
 
 # Page configuration
@@ -60,6 +71,157 @@ if 'job_matcher' not in st.session_state:
 
 if 'analysis_done' not in st.session_state:
     st.session_state.analysis_done = False
+
+# PDF export
+if 'pdf_bytes' not in st.session_state:
+    st.session_state.pdf_bytes = None
+if 'pdf_file_name' not in st.session_state:
+    st.session_state.pdf_file_name = None
+
+
+def _build_pdf_report_bytes(
+    *,
+    skills: dict,
+    matching_jobs: list,
+    skill_gaps: list,
+    market_trends: dict,
+) -> bytes:
+    """Build a simple PDF report (no HTML renderer)."""
+
+    if canvas is None or A4 is None or inch is None:
+        raise ModuleNotFoundError(
+            "reportlab is required for PDF export. Run `pip install -r requirements.txt`."
+        )
+
+    def wrap_text(cnv: canvas.Canvas, text: str, *, font_name: str, font_size: int, max_width: float) -> list[str]:
+        words = (text or "").split()
+        if not words:
+            return [""]
+
+        lines: list[str] = []
+        current: list[str] = []
+        for w in words:
+            candidate = " ".join(current + [w]) if current else w
+            if cnv.stringWidth(candidate, font_name, font_size) <= max_width:
+                current.append(w)
+            else:
+                if current:
+                    lines.append(" ".join(current))
+                current = [w]
+        if current:
+            lines.append(" ".join(current))
+        return lines
+
+    buf = io.BytesIO()
+    c = canvas.Canvas(buf, pagesize=A4)
+    width, height = A4
+
+    margin_x = 0.75 * inch
+    margin_y = 0.75 * inch
+    max_width = width - (2 * margin_x)
+
+    line_height = 13
+    font_body = "Helvetica"
+    font_bold = "Helvetica-Bold"
+
+    def new_page() -> float:
+        c.showPage()
+        return height - margin_y
+
+    y = height - margin_y
+
+    c.setFont(font_bold, 16)
+    c.drawString(margin_x, y, "SkillSync AI - Career Development Report")
+    y -= 22
+
+    c.setFont(font_body, 10)
+    generated = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    c.drawString(margin_x, y, f"Generated: {generated}")
+    y -= 18
+
+    def draw_wrapped(text: str, *, font_size: int = 10) -> None:
+        nonlocal y
+        c.setFont(font_body, font_size)
+        for line in wrap_text(c, text, font_name=font_body, font_size=font_size, max_width=max_width):
+            if y < margin_y + line_height:
+                y = new_page()
+                c.setFont(font_body, font_size)
+            c.drawString(margin_x, y, line)
+            y -= line_height
+
+    def draw_heading(text: str) -> None:
+        nonlocal y
+        c.setFont(font_bold, 12)
+        if y < margin_y + 30:
+            y = new_page()
+        c.drawString(margin_x, y, text)
+        y -= 18
+
+    # Skills
+    draw_heading("Your Skills")
+    hard = skills.get("hard_skills", []) or []
+    tools = skills.get("tools", []) or []
+    soft = skills.get("soft_skills", []) or []
+
+    draw_wrapped(f"Hard Skills: {', '.join(hard) if hard else 'None identified'}")
+    draw_wrapped(f"Tools & Technologies: {', '.join(tools) if tools else 'None identified'}")
+    draw_wrapped(f"Soft Skills: {', '.join(soft) if soft else 'None identified'}")
+
+    # Job matches
+    y -= 6
+    draw_heading("Top Job Matches")
+    if matching_jobs:
+        for i, job in enumerate(matching_jobs, 1):
+            title = job.get("title", "Untitled Role")
+            match_pct = job.get("match_percentage", 0)
+            draw_wrapped(f"{i}. {title} (Match: {match_pct}%)", font_size=10)
+            draw_wrapped(f"Description: {job.get('description', '')}", font_size=10)
+            y -= 6
+    else:
+        draw_wrapped("No matching jobs found for the provided experience.")
+
+    # Skill gaps
+    y -= 6
+    draw_heading("Skill Gaps to Address")
+    gaps = skill_gaps or []
+    if gaps:
+        for gap in gaps:
+            draw_wrapped(f"- {gap}", font_size=10)
+    else:
+        draw_wrapped("None detected based on current market demand.")
+
+    # Learning path
+    y -= 6
+    draw_heading("Recommended Learning Path")
+    if gaps:
+        for i, gap in enumerate(gaps[:3], 1):
+            gap_lower = gap.lower()
+            draw_wrapped(f"{i}) {gap}", font_size=10)
+
+            if any(t in gap_lower for t in ["python", "javascript", "java"]):
+                draw_wrapped(f"- Take an online course on {gap} fundamentals", font_size=10)
+                draw_wrapped(f"- Build a small project using {gap}", font_size=10)
+            elif any(t in gap_lower for t in ["aws", "docker", "kubernetes"]):
+                draw_wrapped(f"- Get hands-on with {gap} through free tier services", font_size=10)
+                draw_wrapped(f"- Complete {gap} certification path", font_size=10)
+            elif any(t in gap_lower for t in ["machine learning", "data"]):
+                draw_wrapped("- Take Andrew Ng's Machine Learning course", font_size=10)
+                draw_wrapped("- Practice with Kaggle competitions", font_size=10)
+            else:
+                draw_wrapped(f"- Explore {gap} through online tutorials", font_size=10)
+                draw_wrapped(f"- Join communities focused on {gap}", font_size=10)
+    else:
+        draw_wrapped("Add more details to your experience to get tailored gaps and recommendations.")
+
+    # Market trends
+    y -= 6
+    draw_heading("Market Trends")
+    top_skills = (market_trends or {}).get("top_skills", []) or []
+    draw_wrapped(f"Top in demand: {', '.join([s.title() for s in top_skills[:10]]) if top_skills else 'N/A'}")
+
+    c.save()
+    buf.seek(0)
+    return buf.getvalue()
 
 # Header
 st.markdown("""
@@ -287,11 +449,35 @@ if st.session_state.analysis_done:
     
     with col_btn2:
         if st.button("📥 Save Report", use_container_width=True):
-            st.info("In production, this would generate a PDF report")
+            try:
+                st.session_state.pdf_bytes = _build_pdf_report_bytes(
+                    skills=st.session_state.skills,
+                    matching_jobs=st.session_state.matching_jobs,
+                    skill_gaps=st.session_state.skill_gaps,
+                    market_trends=st.session_state.market_trends,
+                )
+                date_str = datetime.datetime.now().strftime("%Y-%m-%d")
+                st.session_state.pdf_file_name = f"skillsync_report_{date_str}.pdf"
+                st.success("PDF generated. Download it below.")
+            except ModuleNotFoundError as e:
+                st.session_state.pdf_bytes = None
+                st.session_state.pdf_file_name = None
+                st.error(str(e))
+
+        if st.session_state.pdf_bytes:
+            st.download_button(
+                "⬇️ Download PDF",
+                data=st.session_state.pdf_bytes,
+                file_name=st.session_state.pdf_file_name,
+                mime="application/pdf",
+                use_container_width=True,
+            )
     
     with col_btn3:
         if st.button("🔄 New Analysis", use_container_width=True):
             st.session_state.analysis_done = False
+            st.session_state.pdf_bytes = None
+            st.session_state.pdf_file_name = None
             st.rerun()
 
 elif not st.session_state.analysis_done and user_experience:

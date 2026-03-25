@@ -19,6 +19,34 @@
     {
       "title": "Machine Learning Engineer Intern",
       "description": "We're hiring ML engineers to work on cutting-edge AI solutions. Required: Python, TensorFlow/PyTorch, scikit-learn, data preprocessing, model evaluation. Strong mathematical background in linear algebra and statistics. Experience with computer vision or NLP is highly desirable."
+    },
+    {
+      "title": "Backend Developer (Entry Level)",
+      "description": "We are looking for an entry level backend developer to help build and maintain APIs and services. Requirements: Python, Flask or FastAPI, REST API design, SQL with PostgreSQL or MySQL, and caching concepts. Experience with Git/GitHub and basic CI/CD is a plus. Strong communication and teamwork required."
+    },
+    {
+      "title": "QA Automation Engineer (Junior)",
+      "description": "Seeking a junior QA automation engineer to create and maintain automated tests. Required skills: Python or JavaScript, Selenium-style testing concepts, test planning, and writing reliable automation scripts. Experience working with CI/CD pipelines and version control (Git) is preferred. Attention to detail and critical thinking are a must."
+    },
+    {
+      "title": "Cloud Support Engineer (Junior)",
+      "description": "Join our cloud support team to help customers and internal teams troubleshoot issues. Requirements: Linux, basic networking, AWS services fundamentals, Docker, and monitoring/logging basics. Familiarity with GitHub Actions or Jenkins pipelines and scripting in Python or Bash is a plus. Good problem-solving and time management required."
+    },
+    {
+      "title": "Full-Stack Developer (Intern)",
+      "description": "We are hiring a full-stack developer intern to build features across the stack. Required: JavaScript/TypeScript, React, HTML/CSS, backend APIs with Python (Flask/Django/FastAPI), and SQL databases (PostgreSQL). Bonus: Docker and GitHub Actions for deployment. Strong collaboration and adaptability preferred."
+    },
+    {
+      "title": "Data Scientist Intern (NLP Focus)",
+      "description": "Help us apply NLP to real-world text data. Required: Python, NLP fundamentals, tokenization/lemmatization concepts, scikit-learn, and data preprocessing with pandas/NumPy. Experience with sentiment analysis or information retrieval is a plus. Strong analytical thinking and communication skills required."
+    },
+    {
+      "title": "Business Intelligence Analyst (Junior)",
+      "description": "We need a junior BI analyst to build dashboards and support reporting. Required: SQL, data analysis with Python (pandas), and visualization with Tableau or Power BI. Experience with Excel and basic statistics is expected. Strong attention to detail and presentation skills required."
+    },
+    {
+      "title": "Mobile Developer Intern",
+      "description": "Looking for a mobile developer intern. Required: JavaScript and/or Swift basics, plus experience building UI components and integrating REST APIs. Bonus: React Native concepts, Git version control, and knowledge of CI/CD workflows. Must be detail-oriented and collaborative."
     }
   ]
 }
